@@ -1,0 +1,311 @@
+:root {
+    --bg-color: #f4f4f5;
+    --text-color: #18181b;
+    --card-bg: #ffffff;
+    --border-color: #e4e4e7;
+    --input-bg: #ffffff;
+    --input-focus: #a1a1aa;
+    --btn-bg: #18181b;
+    --btn-text: #ffffff;
+    --btn-hover: #27272a;
+    --progress-text: #52525b;
+}
+
+body.dark-mode {
+    --bg-color: #09090b;
+    --text-color: #f4f4f5;
+    --card-bg: #18181b;
+    --border-color: #27272a;
+    --input-bg: #27272a;
+    --input-focus: #71717a;
+    --btn-bg: #f4f4f5;
+    --btn-text: #18181b;
+    --btn-hover: #e4e4e7;
+    --progress-text: #a1a1aa;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    padding: 1.5rem;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+h1 {
+    font-weight: 600;
+    font-size: 1.5rem;
+}
+
+#themeToggle {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    font-size: 1.2rem;
+    padding: 0.4rem;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#themeToggle:hover {
+    background: var(--card-bg);
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.compact {
+    padding: 1rem;
+}
+
+.goals-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+.progress-row {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    text-align: center;
+}
+
+.progress-item {
+    background: var(--bg-color);
+    padding: 0.75rem;
+    border-radius: 8px;
+}
+
+.progress-label {
+    font-size: 0.75rem;
+    color: var(--progress-text);
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.progress-value {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.tab-btn {
+    flex: 1;
+    background: var(--card-bg);
+    color: var(--progress-text);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border-color: var(--btn-bg);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+form#logForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+label {
+    font-size: 0.8rem;
+    color: var(--progress-text);
+    font-weight: 500;
+}
+
+input, select {
+    padding: 0.6rem;
+    border: 1px solid var(--border-color);
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    outline: none;
+    width: 100%;
+}
+
+input:focus, select:focus {
+    border-color: var(--input-focus);
+}
+
+button[type="submit"] {
+    grid-column: span 2;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+}
+
+button.save-goals-btn {
+    grid-column: span 1;
+    margin-top: 0;
+    height: 38px;
+    padding: 0 1.2rem;
+}
+
+button[type="submit"]:hover {
+    background-color: var(--btn-hover);
+}
+
+.log-history {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem;
+    background: var(--bg-color);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.log-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.log-title {
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
+
+.log-macros {
+    font-size: 0.8rem;
+    color: var(--progress-text);
+}
+
+.delete-btn {
+    background-color: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.delete-btn:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+
+.view-btn {
+    background: transparent;
+    color: var(--progress-text);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.view-btn.active, .view-btn:hover {
+    background: var(--text-color);
+    color: var(--bg-color);
+    border-color: var(--text-color);
+}
+
+canvas {
+    width: 100% !important;
+    max-height: 400px;
+}
+
+@media (max-width: 600px) {
+    .goals-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    button.save-goals-btn {
+        grid-column: span 2;
+    }
+    .progress-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    form#logForm {
+        grid-template-columns: 1fr;
+    }
+    button[type="submit"] {
+        grid-column: span 1;
+    }
+    .tabs {
+        flex-direction: column;
+    }
+}

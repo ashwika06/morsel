@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morsel</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpg" href="icon.jpg">
+</head>
+<body>
+    <div id="loginSection" class="container">
+        <div class="card" style="text-align: center; margin-top: 40px;">
+            <h3>Welcome</h3>
+            <p style="margin-bottom: 20px;">Log in to sync your progress.</p>
+            
+            <form id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Username" required style="margin-bottom: 10px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
+                <input type="password" id="loginPassword" placeholder="Password" required style="margin-bottom: 20px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
+                <button type="submit" style="width: 180px;">Login</button>
+            </form>
+            
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                Don't have an account? <br>
+                <button type="button" id="showRegisterBtn" class="view-btn" style="margin-top: 5px;">Create Account</button>
+            </p>
+            
+            <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <button type="button" id="guestBtn" class="view-btn" style="width: 180px;">Continue as Guest</button>
+            </div>
+            
+            <p id="loginMessage" style="color: red; margin-top: 15px; font-size: 0.9rem;"></p>
+        </div>
+    </div>
+
+    <div id="registerSection" class="container" style="display: none;">
+        <div class="card" style="text-align: center; margin-top: 40px;">
+            <h3>Create Account</h3>
+            <p style="margin-bottom: 20px;">Join to backup your practice.</p>
+            
+            <form id="registerForm">
+                <input type="text" id="registerUsername" placeholder="Choose a Username" required style="margin-bottom: 10px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
+                <input type="password" id="registerPassword" placeholder="Create a Password" required style="margin-bottom: 20px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
+                <button type="submit" style="width: 180px;">Sign Up</button>
+            </form>
+            
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                Already have an account? <br>
+                <button type="button" id="showLoginBtn" class="view-btn" style="margin-top: 5px;">Back to Login</button>
+            </p>
+            
+            <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <button type="button" id="guestBtnReg" class="view-btn" style="width: 180px;">Continue as Guest</button>
+            </div>
+
+            <p id="registerMessage" style="color: red; margin-top: 15px; font-size: 0.9rem;"></p>
+        </div>
+    </div>
+
+    <div id="appSection" class="container" style="display: none;">
+        <div class="header">
+            <h1>Morsel</h1>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="headerAuthBtn" class="view-btn">Login / Sign Up</button>
+                <button id="themeToggle">🌓</button>
+            </div>
+        </div>
+
+        <div class="card compact">
+            <form id="goalsForm" class="goals-row">
+                <div class="input-group">
+                    <label for="goalCalories">Kcal Goal</label>
+                    <input type="number" id="goalCalories" required>
+                </div>
+                <div class="input-group">
+                    <label for="goalProtein">Protein (g)</label>
+                    <input type="number" id="goalProtein" required>
+                </div>
+                <div class="input-group">
+                    <label for="goalFats">Fats (g)</label>
+                    <input type="number" id="goalFats" required>
+                </div>
+                <div class="input-group">
+                    <label for="goalCarbs">Carbs (g)</label>
+                    <input type="number" id="goalCarbs" required>
+                </div>
+                <button type="submit" class="save-goals-btn">Save</button>
+            </form>
+            <div id="goalProgress" class="progress-row"></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="logTab">Log Meal</button>
+            <button class="tab-btn" data-tab="activitiesTab">Activities</button>
+            <button class="tab-btn" data-tab="historyTab">History</button>
+            <button class="tab-btn" data-tab="graphTab">Analytics</button>
+            <button class="tab-btn" data-tab="friendsTab">Friends</button>
+        </div>
+
+        <div id="logTab" class="tab-content active">
+            <div class="card">
+                <form id="logForm">
+                    <div class="input-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="meal">Meal</label>
+                        <select id="meal" required>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="dinner">Dinner</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="weight">Weight (Optional)</label>
+                        <input type="number" step="0.1" id="weight">
+                    </div>
+                    <div class="input-group">
+                        <label for="calories">Calories</label>
+                        <input type="number" id="calories" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="protein">Protein (g)</label>
+                        <input type="number" id="protein" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="fats">Fats (g)</label>
+                        <input type="number" id="fats" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="carbs">Carbs (g)</label>
+                        <input type="number" id="carbs" required>
+                    </div>
+                    <button type="submit">Save Log</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="activitiesTab" class="tab-content">
+            <div class="card">
+                <h2>Daily activities</h2>
+                <form id="activityForm">
+                    <div class="input-group">
+                        <label for="steps">Total Steps</label>
+                        <input type="number" id="steps">
+                    </div>
+                    <div class="input-group">
+                        <label for="exerciseName">Exercise Name</label>
+                        <input type="text" id="exerciseName">
+                    </div>
+                    <div class="input-group">
+                        <label for="exerciseReps">Sets / Reps / Duration</label>
+                        <input type="text" id="exerciseReps">
+                    </div>
+                    <!-- NEW INPUT -->
+                    <div class="input-group">
+                        <label for="caloriesBurnt">Calories Burnt (kcal)</label>
+                        <input type="number" id="caloriesBurnt">
+                    </div>
+                    <button type="submit">Save Activities</button>
+                </form>
+                <div id="exerciseList" class="log-history" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+
+        <div id="historyTab" class="tab-content">
+            <div class="card">
+                <div id="logHistory" class="log-history"></div>
+            </div>
+        </div>
+
+        <div id="graphTab" class="tab-content">
+            <div class="card">
+                <div class="chart-controls">
+                    <button class="view-btn active" data-view="weekly">Weekly</button>
+                    <button class="view-btn" data-view="monthly">Monthly</button>
+                    <button class="view-btn" data-view="yearly">Yearly</button>
+                </div>
+                <canvas id="macroChart"></canvas>
+            </div>
+        </div>
+
+        <div id="friendsTab" class="tab-content">
+            <div class="card" id="friendsGuestView" style="text-align: center; padding: 2rem;">
+                <h2>Friends Network</h2>
+                <p style="color: var(--progress-text); margin: 1rem 0;">Create an account to connect with friends and view their progress!</p>
+                <button id="friendsLoginBtn" class="view-btn">Log In or Sign Up</button>
+            </div>
+            
+            <div class="card" id="friendsAuthView" style="display: none;">
+                <h2>Friends Network</h2>
+                <form id="addFriendForm">
+                    <div class="input-group">
+                        <label for="friendUsername">Add by Username</label>
+                        <input type="text" id="friendUsername" required>
+                    </div>
+                    <button type="submit">Send Request</button>
+                </form>
+                <div id="friendsList" class="log-history" style="margin-top: 1rem;">
+                    <p style="text-align:center; color:var(--progress-text);">Connect to backend to see friends.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
