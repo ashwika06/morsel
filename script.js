@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3001/api';
+const API_BASE = 'https://morsel-be.onrender.com/api';
 
 let logs = JSON.parse(localStorage.getItem('macroLogs')) || [];
 let activities = JSON.parse(localStorage.getItem('macroActivities')) || [];
