@@ -30,6 +30,20 @@ document.getElementById('headerAuthBtn').addEventListener('click', function() {
     }
 });
 
+// --- NEW: Password Rule Display Logic ---
+const regPassword = document.getElementById('registerPassword');
+const passwordRule = document.getElementById('password-rule');
+
+if (regPassword && passwordRule) {
+    regPassword.addEventListener('focus', () => {
+        passwordRule.style.display = 'block';
+    });
+    regPassword.addEventListener('blur', () => {
+        passwordRule.style.display = 'none';
+    });
+}
+// ----------------------------------------
+
 document.getElementById('loginForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const usernameInput = document.getElementById('loginUsername').value;
