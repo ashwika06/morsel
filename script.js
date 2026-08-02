@@ -37,6 +37,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
     const messageEl = document.getElementById('loginMessage');
     
     messageEl.textContent = '';
+    messageEl.style.color = '';
 
     try {
         const response = await fetch(`${API_BASE}/login`, {
@@ -49,16 +50,26 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
 
         if (!response.ok) {
             messageEl.textContent = data.message || 'Login failed.';
+            messageEl.style.color = 'red';
             return;
         }
+
+        messageEl.textContent = 'Login successful!';
+        messageEl.style.color = 'green';
 
         currentUser = { userId: data.userId, username: data.username };
         localStorage.setItem('macroUser', JSON.stringify(currentUser));
         this.reset();
         await syncGuestDataToAccount();
-        enterApp('logged_in');
+        
+        setTimeout(() => {
+            enterApp('logged_in');
+            messageEl.textContent = '';
+        }, 1000);
+
     } catch (err) {
         messageEl.textContent = 'Server connection error.';
+        messageEl.style.color = 'red';
     }
 });
 
@@ -69,6 +80,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
     const messageEl = document.getElementById('registerMessage');
 
     messageEl.textContent = '';
+    messageEl.style.color = '';
 
     try {
         const response = await fetch(`${API_BASE}/register`, {
@@ -81,16 +93,26 @@ document.getElementById('registerForm').addEventListener('submit', async functio
 
         if (!response.ok) {
             messageEl.textContent = data.message || 'Registration failed.';
+            messageEl.style.color = 'red';
             return;
         }
+
+        messageEl.textContent = 'Registration successful!';
+        messageEl.style.color = 'green';
 
         currentUser = { userId: data.userId, username: data.username };
         localStorage.setItem('macroUser', JSON.stringify(currentUser));
         this.reset();
         await syncGuestDataToAccount();
-        enterApp('logged_in');
+        
+        setTimeout(() => {
+            enterApp('logged_in');
+            messageEl.textContent = '';
+        }, 1000);
+
     } catch (err) {
         messageEl.textContent = 'Server connection error.';
+        messageEl.style.color = 'red';
     }
 });
 
