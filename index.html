@@ -93,10 +93,9 @@
 
             <nav class="nav-group tools">
                 <p class="nav-heading">Tools</p>
-                <!-- Placeholder for the upcoming food assistant chatbot -->
-                <button class="nav-item nav-soon" id="assistantNavBtn" type="button" disabled>
+                <button class="nav-item" id="assistantNavBtn" type="button">
                     <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
-                    Food assistant <span class="soon-pill">soon</span>
+                    Food assistant
                 </button>
                 <button class="nav-item" id="themeToggle" type="button" aria-label="Toggle dark mode">
                     <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -283,11 +282,17 @@
                 <div id="timeline" class="timeline"></div>
             </div>
 
-            <!-- Reserved slot for the food assistant chatbot (built in a later step) -->
+            <!-- Food assistant chatbot -->
             <div id="assistantSlot" class="assistant-slot">
                 <span class="assistant-shape" aria-hidden="true"></span>
                 <p class="assistant-title">Food assistant</p>
-                <p class="assistant-copy">Ask "how many calories in 2 rotis and dal?" and log it in one tap. Coming soon.</p>
+                <div id="chatMessages" class="chat-messages">
+                    <p class="assistant-copy">Tell me what you ate, like "2 rotis and a bowl of dal", and I'll estimate the calories so you can log it in one tap.</p>
+                </div>
+                <form id="chatForm" class="chat-form">
+                    <input type="text" id="chatInput" placeholder="What did you eat?" maxlength="500" autocomplete="off">
+                    <button type="submit" class="chat-send" aria-label="Send">&rarr;</button>
+                </form>
             </div>
         </aside>
     </div>

@@ -499,3 +499,34 @@ canvas { width: 100% !important; }
     #logForm.form-grid, .form-grid { grid-template-columns: 1fr; }
     .nav-item { padding: .4rem .55rem; }
 }
+
+/* ---------- Food assistant chat ---------- */
+.assistant-slot { display: flex; flex-direction: column; gap: .6rem; }
+.assistant-slot .assistant-title { position: relative; z-index: 1; margin-bottom: 0; }
+.chat-messages {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: .5rem;
+    max-height: 300px; overflow-y: auto; padding-right: .2rem;
+}
+.chat-messages .assistant-copy { max-width: 100%; }
+.chat-bubble { font-size: .85rem; line-height: 1.35; padding: .5rem .7rem; border-radius: 14px; max-width: 92%; }
+.chat-bubble.user { align-self: flex-end; background: var(--pink); color: #141414; border-bottom-right-radius: 4px; }
+.chat-bubble.bot { align-self: flex-start; background: rgba(127,127,127,.18); border-bottom-left-radius: 4px; }
+.chat-bubble.error { background: var(--danger); color: #fff; }
+.chat-result { align-self: stretch; background: var(--bg); color: var(--ink); border-radius: 14px; padding: .6rem .7rem; font-size: .8rem; }
+.chat-result ul { list-style: none; margin: 0 0 .45rem; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.chat-result li { display: flex; justify-content: space-between; gap: .5rem; }
+.chat-result li small { color: var(--ink-soft); display: block; }
+.chat-total { font-weight: 600; border-top: 1px solid var(--line); padding-top: .4rem; margin-bottom: .45rem; }
+.chat-log-row { display: flex; gap: .4rem; }
+.chat-log-row select { flex: 1; min-width: 0; padding: .4rem .5rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.chat-log-row button { padding: .4rem .8rem; border-radius: 999px; border: 0; background: var(--ink); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+.chat-log-row button:disabled { opacity: .6; cursor: default; }
+.chat-form { position: relative; z-index: 1; display: flex; gap: .4rem; }
+.chat-form input {
+    flex: 1; min-width: 0; padding: .55rem .8rem; border-radius: 999px; border: 0;
+    background: var(--bg); color: var(--ink); font: inherit; font-size: .85rem;
+}
+.chat-send { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 0; background: var(--yellow); color: #141414; font-size: 1.1rem; cursor: pointer; }
+.chat-send:disabled { opacity: .6; cursor: default; }
+.chat-typing { opacity: .6; font-style: italic; }

@@ -11,7 +11,7 @@ const usernameToEmail = u => `${u.trim().toLowerCase()}@users.morsel.app`;
 
 // Row mapping between the database and the app's entry shape
 const logFromRow = r => ({ id: r.id, date: r.date, meal: r.meal, foodName: r.food_name, weight: r.weight === null ? null : Number(r.weight), calories: Number(r.calories), protein: Number(r.protein), fats: Number(r.fats), carbs: Number(r.carbs) });
-const logToRow = e => ({ date: e.date, meal: e.meal, food_name: e.foodName || null, weight: e.weight, calories: e.calories, protein: e.protein, fats: e.fats, carbs: e.carbs });
+const logToRow = e => ({ source: e.source || 'manual', date: e.date, meal: e.meal, food_name: e.foodName || null, weight: e.weight, calories: e.calories, protein: e.protein, fats: e.fats, carbs: e.carbs });
 const actFromRow = r => ({ id: r.id, date: r.date, steps: r.steps, exercise: r.exercise || '', reps: r.reps || '', caloriesBurnt: Number(r.calories_burnt) });
 const actToRow = e => ({ date: e.date, steps: e.steps, exercise: e.exercise || null, reps: e.reps || null, calories_burnt: e.caloriesBurnt });
 
@@ -433,7 +433,7 @@ function renderLogs() {
         div.innerHTML = `
             <span class="log-icon ${escapeHtml(log.meal)}">${MEAL_ICONS[log.meal] || '🍽️'}</span>
             <div class="log-details">
-                <span class="log-title">${escapeHtml(capitalize(log.meal))}</span>
+                <span class="log-title">${escapeHtml(capitalize(log.meal))}${log.foodName ? ` · ${escapeHtml(log.foodName)}` : ''}</span>
                 <span class="log-macros">${formatDate(log.date)}${weightText} · P ${log.protein}g · F ${log.fats}g · C ${log.carbs}g</span>
             </div>
             <span class="log-pill">${log.calories} kcal</span>
@@ -789,3 +789,118 @@ function updateChart() {
         enterApp('logged_in');
     }
 })();
+
+// ---------- Food assistant ----------
+const chatHistory = [];
+const chatBox = document.getElementById('chatMessages');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+
+function guessMeal() {
+    const h = new Date().getHours();
+    if (h < 11) return 'breakfast';
+    if (h < 16) return 'lunch';
+    if (h < 19) return 'snacks';
+    return 'dinner';
+}
+
+function addBubble(text, who) {
+    const p = document.createElement('p');
+    p.className = `chat-bubble ${who}`;
+    p.textContent = text;
+    chatBox.appendChild(p);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return p;
+}
+
+function addResultCard(items) {
+    const total = items.reduce((t, i) => ({
+        calories: t.calories + i.calories, protein: t.protein + i.protein,
+        carbs: t.carbs + i.carbs, fats: t.fats + i.fats
+    }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
+    const r1 = n => Math.round(n * 10) / 10;
+
+    const card = document.createElement('div');
+    card.className = 'chat-result';
+    card.innerHTML = `
+        <ul>${items.map(i => `
+            <li><span>${escapeHtml(i.name)}<small>${escapeHtml(i.portion)}</small></span><span>${i.calories} kcal</span></li>`).join('')}
+        </ul>
+        <div class="chat-total">Total ${Math.round(total.calories)} kcal · P ${r1(total.protein)}g · C ${r1(total.carbs)}g · F ${r1(total.fats)}g</div>
+        <div class="chat-log-row">
+            <select aria-label="Meal">${MEAL_ORDER.map(m => `<option value="${m}" ${m === guessMeal() ? 'selected' : ''}>${capitalize(m)}</option>`).join('')}</select>
+            <button type="button">Log it</button>
+        </div>`;
+    const btn = card.querySelector('button');
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const entry = {
+            id: Date.now(),
+            date: document.getElementById('date').value || localDateStr(),
+            meal: card.querySelector('select').value,
+            foodName: items.map(i => i.name).join(', ').slice(0, 200),
+            weight: null,
+            calories: Math.round(total.calories),
+            protein: r1(total.protein), fats: r1(total.fats), carbs: r1(total.carbs),
+            source: 'chatbot'
+        };
+        if (isCloud()) {
+            const { data, error } = await db.from('food_logs').insert(logToRow(entry)).select().single();
+            if (error) { console.error(error); btn.disabled = false; btn.textContent = 'Try again'; return; }
+            logs.push(logFromRow(data));
+        } else {
+            logs.push(entry);
+            localStorage.setItem('macroLogs', JSON.stringify(logs));
+        }
+        btn.textContent = 'Logged ✓';
+        renderLogs();
+        updateGoalProgress();
+        if (document.querySelector('.tab-btn.active').dataset.tab === 'graphTab') updateChart();
+    });
+    chatBox.appendChild(card);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        addBubble('Log in or sign up to use the food assistant. It keeps the free AI quota safe.', 'bot error');
+        return;
+    }
+
+    addBubble(message, 'user');
+    chatInput.value = '';
+    chatInput.disabled = true;
+    chatForm.querySelector('button').disabled = true;
+    const typing = addBubble('Thinking…', 'bot chat-typing');
+
+    try {
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ message, history: chatHistory.slice(-6) })
+        });
+        const data = await res.json().catch(() => ({ error: 'The assistant is not reachable right now.' }));
+        typing.remove();
+        if (!res.ok) { addBubble(data.error || 'Something went wrong.', 'bot error'); return; }
+        if (data.reply) addBubble(data.reply, 'bot');
+        if (data.items && data.items.length) addResultCard(data.items);
+        chatHistory.push({ role: 'user', text: message }, { role: 'assistant', text: data.reply || '' });
+    } catch (err) {
+        typing.remove();
+        addBubble('Could not reach the assistant. Check your connection.', 'bot error');
+    } finally {
+        chatInput.disabled = false;
+        chatForm.querySelector('button').disabled = false;
+        chatInput.focus();
+    }
+});
+
+document.getElementById('assistantNavBtn').addEventListener('click', () => {
+    document.getElementById('assistantSlot').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    chatInput.focus();
+});
