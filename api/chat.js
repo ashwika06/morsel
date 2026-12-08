@@ -4,6 +4,8 @@
 //   SUPABASE_URL    - same Project URL as in config.js
 //   SUPABASE_KEY    - same publishable key as in config.js
 //   GEMINI_MODEL    - optional, defaults to gemini-flash-latest
+//   GROQ_API_KEY    - optional backup AI (free at console.groq.com), used when Gemini is busy
+//   GROQ_MODEL      - optional, defaults to llama-3.3-70b-versatile
 
 // If one model is busy (Google returns 503), the next one is tried automatically
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean);
@@ -63,6 +65,8 @@ async function askGemini(message, history) {
     ];
     let lastError = 'No model available';
     for (const model of MODELS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt) await new Promise(ok => setTimeout(ok, 800));
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
@@ -72,16 +76,53 @@ async function askGemini(message, history) {
                 generationConfig: { responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA, temperature: 0.3 }
             })
         });
-        if (r.status === 404) { lastError = `Model ${model} not found`; continue; }
-        if (r.status === 503 || r.status === 500) { lastError = `Model ${model} busy (${r.status})`; console.warn(lastError); continue; }
-        if (r.status === 429) throw Object.assign(new Error('The free AI limit was hit. Try again in a minute.'), { status: 429 });
+        if (r.status === 404) { lastError = `Model ${model} not found`; console.warn(lastError); break; }
+        if (r.status === 503 || r.status === 500 || r.status === 429) { lastError = `Model ${model} busy (${r.status})`; console.warn(lastError); continue; }
         if (!r.ok) throw new Error(`Gemini error ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const data = await r.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('Empty answer from Gemini');
+        if (!text) { lastError = `Empty answer from ${model}`; console.warn(lastError); continue; }
         return JSON.parse(text);
+      }
     }
-    throw Object.assign(new Error(lastError), { status: 503, userMessage: 'Google\'s free AI is busy right now. Try again in a minute.' });
+    throw new Error(lastError);
+}
+
+// Backup: Groq's free API (different servers, so it is rarely busy at the same time)
+async function askGroq(message, history) {
+    const messages = [
+        { role: 'system', content: SYSTEM_PROMPT + '\nAnswer ONLY with JSON shaped like {"reply": string, "items": [{"name": string, "portion": string, "calories": number, "protein": number, "carbs": number, "fats": number}]}.' },
+        ...history.slice(-6).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text).slice(0, 500) })),
+        { role: 'user', content: message }
+    ];
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+        body: JSON.stringify({
+            model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+            messages, temperature: 0.3, response_format: { type: 'json_object' }
+        })
+    });
+    if (!r.ok) throw new Error(`Groq error ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const data = await r.json();
+    return JSON.parse(data.choices[0].message.content);
+}
+
+async function askAI(message, history) {
+    try {
+        return await askGemini(message, history);
+    } catch (geminiErr) {
+        console.warn('Gemini failed:', geminiErr.message);
+        if (!process.env.GROQ_API_KEY) {
+            throw Object.assign(geminiErr, { status: 503, userMessage: 'Google\'s free AI is busy right now. Try again in a minute.' });
+        }
+        try {
+            return await askGroq(message, history);
+        } catch (groqErr) {
+            console.error('Groq failed too:', groqErr.message);
+            throw Object.assign(groqErr, { status: 503, userMessage: 'Both free AIs are busy right now. Try again in a minute.' });
+        }
+    }
 }
 
 module.exports = async (req, res) => {
@@ -101,7 +142,7 @@ module.exports = async (req, res) => {
     const history = Array.isArray(body.history) ? body.history : [];
 
     try {
-        const result = await askGemini(message, history);
+        const result = await askAI(message, history);
         const items = (result.items || []).map(i => ({
             name: String(i.name), portion: String(i.portion || ''),
             calories: Math.round(Number(i.calories) || 0),

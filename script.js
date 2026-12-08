@@ -29,6 +29,15 @@ document.getElementById('showRegisterBtn').addEventListener('click', function() 
     document.getElementById('registerSection').style.display = '';
 });
 
+document.getElementById('showForgotBtn').addEventListener('click', function() {
+    document.getElementById('loginSection').style.display = 'none';
+    document.getElementById('forgotSection').style.display = '';
+});
+document.getElementById('forgotBackBtn').addEventListener('click', function() {
+    document.getElementById('forgotSection').style.display = 'none';
+    document.getElementById('loginSection').style.display = '';
+});
+
 document.getElementById('showLoginBtn').addEventListener('click', function() {
     document.getElementById('registerSection').style.display = 'none';
     document.getElementById('loginSection').style.display = '';
@@ -135,6 +144,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         messageEl.style.color = 'green';
         this.reset();
         await startUserSession(data.user);
+        showNewRecoveryCode(); // runs in the background, pops up once the code is ready
 
         setTimeout(() => {
             enterApp('logged_in');
@@ -214,6 +224,8 @@ function isCloud() {
 
 function showAuthScreen() {
     document.getElementById('appSection').style.display = 'none';
+    document.getElementById('chatFab').style.display = 'none';
+    document.getElementById('assistantSlot').hidden = true;
     document.getElementById('loginSection').style.display = '';
 }
 
@@ -221,7 +233,10 @@ function enterApp(mode) {
     authMode = mode;
     document.getElementById('loginSection').style.display = 'none';
     document.getElementById('registerSection').style.display = 'none';
+    document.getElementById('forgotSection').style.display = 'none';
+    document.getElementById('recoveryNavBtn').style.display = mode === 'logged_in' ? '' : 'none';
     document.getElementById('appSection').style.display = '';
+    document.getElementById('chatFab').style.display = document.getElementById('assistantSlot').hidden ? '' : 'none';
     
     updateAppUI();
     document.getElementById('date').value = localDateStr();
@@ -269,8 +284,9 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         const targetId = e.currentTarget.dataset.tab;
         document.getElementById(targetId).classList.add('active');
         
+        document.body.dataset.tab = targetId;
         document.querySelector('.main-col').scrollTop = 0;
-        if (window.innerWidth <= 1024) window.scrollTo({ top: document.getElementById(targetId).offsetTop - 80, behavior: 'smooth' });
+        if (window.innerWidth <= 1024) window.scrollTo({ top: 0, behavior: 'smooth' });
         if (targetId === 'graphTab') {
             updateChart();
         }
@@ -900,7 +916,109 @@ chatForm.addEventListener('submit', async (e) => {
     }
 });
 
-document.getElementById('assistantNavBtn').addEventListener('click', () => {
-    document.getElementById('assistantSlot').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    chatInput.focus();
+// Chat opens and closes as a floating panel
+const chatPanel = document.getElementById('assistantSlot');
+const chatFab = document.getElementById('chatFab');
+function setChatOpen(open) {
+    chatPanel.hidden = !open;
+    chatFab.style.display = open ? 'none' : '';
+    if (open) { chatInput.focus(); chatBox.scrollTop = chatBox.scrollHeight; }
+}
+chatFab.addEventListener('click', () => setChatOpen(true));
+document.getElementById('chatClose').addEventListener('click', () => setChatOpen(false));
+document.getElementById('assistantNavBtn').addEventListener('click', () => setChatOpen(chatPanel.hidden));
+document.getElementById('homeAskBtn').addEventListener('click', () => setChatOpen(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !chatPanel.hidden) setChatOpen(false); });
+
+// Buttons like "+ Log a meal" jump to another page
+function goTab(id) { document.querySelector(`.tab-btn[data-tab="${id}"]`).click(); }
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goTab(b.dataset.go)));
+document.body.dataset.tab = 'homeTab';
+
+// ---------- Recovery codes (forgot password) ----------
+function openCodeModal(code) {
+    document.getElementById('codeModalValue').textContent = code;
+    document.getElementById('codeModal').hidden = false;
+}
+document.getElementById('codeDoneBtn').addEventListener('click', () => {
+    document.getElementById('codeModal').hidden = true;
+});
+document.getElementById('codeCopyBtn').addEventListener('click', async (e) => {
+    try {
+        await navigator.clipboard.writeText(document.getElementById('codeModalValue').textContent);
+        e.currentTarget.textContent = 'Copied ✓';
+    } catch { e.currentTarget.textContent = 'Select and copy it'; }
+});
+
+async function showNewRecoveryCode() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) return false;
+    try {
+        const res = await fetch('/api/recovery', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ action: 'create' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.code) throw new Error(data.error || 'No code');
+        document.getElementById('codeCopyBtn').textContent = 'Copy';
+        openCodeModal(data.code);
+        return true;
+    } catch (err) {
+        console.warn('Recovery code not created:', err.message);
+        return false;
+    }
+}
+
+document.getElementById('recoveryNavBtn').addEventListener('click', async () => {
+    if (!confirmNewCode()) return;
+    const ok = await showNewRecoveryCode();
+    if (!ok) addToast('Could not make a recovery code right now. Try again later.');
+});
+function confirmNewCode() {
+    return window.confirm('Make a new recovery code? Your old code will stop working.');
+}
+function addToast(text) { console.warn(text); window.alert(text); }
+
+document.getElementById('forgotForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const messageEl = document.getElementById('forgotMessage');
+    const btn = this.querySelector('button[type="submit"]');
+    messageEl.textContent = '';
+    btn.disabled = true;
+    try {
+        const res = await fetch('/api/recovery', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'reset',
+                username: document.getElementById('forgotUsername').value,
+                code: document.getElementById('forgotCode').value,
+                password: document.getElementById('forgotPassword').value
+            })
+        });
+        const data = await res.json().catch(() => ({ error: 'Password reset is not reachable right now.' }));
+        if (!res.ok) {
+            messageEl.textContent = data.error || 'Reset failed.';
+            messageEl.style.color = 'red';
+            return;
+        }
+        this.reset();
+        messageEl.textContent = 'Password changed! Log in with your new password.';
+        messageEl.style.color = 'green';
+        document.getElementById('codeCopyBtn').textContent = 'Copy';
+        document.getElementById('codeModalTitle').textContent = 'Your old code is used up. Save this new one';
+        openCodeModal(data.code);
+        document.getElementById('codeDoneBtn').onclick = () => {
+            document.getElementById('codeModalTitle').textContent = 'Save your recovery code';
+            document.getElementById('forgotSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = '';
+            document.getElementById('codeDoneBtn').onclick = null;
+        };
+    } catch (err) {
+        messageEl.textContent = 'Could not reach the server. Check your connection.';
+        messageEl.style.color = 'red';
+    } finally {
+        btn.disabled = false;
+    }
 });

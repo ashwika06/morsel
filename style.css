@@ -530,3 +530,76 @@ canvas { width: 100% !important; }
 .chat-send { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 0; background: var(--yellow); color: #141414; font-size: 1.1rem; cursor: pointer; }
 .chat-send:disabled { opacity: .6; cursor: default; }
 .chat-typing { opacity: .6; font-style: italic; }
+
+/* ---------- Layout v3: Home page + floating chat ---------- */
+.home-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 1.4rem; }
+.home-actions .btn { padding: .7rem 1.2rem; }
+#homeTab .timeline-box { max-width: 640px; }
+
+/* Collapsible chat */
+.chat-fab {
+    position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 40;
+    display: flex; align-items: center; gap: .5rem;
+    padding: .8rem 1.1rem; border-radius: 999px; border: 0;
+    background: var(--yellow); color: #141414; font-weight: 700; font-size: .9rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+.chat-fab svg { width: 20px; height: 20px; }
+.chat-panel {
+    position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 41;
+    width: min(380px, calc(100vw - 2rem));
+    max-height: min(560px, calc(100dvh - 3rem));
+    box-shadow: 0 16px 40px rgba(0,0,0,.3);
+}
+.chat-panel[hidden] { display: none; }
+.chat-panel .chat-messages { max-height: none; flex: 1; min-height: 120px; }
+.chat-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.chat-close {
+    width: 32px; height: 32px; border-radius: 50%; border: 0;
+    background: rgba(127,127,127,.2); color: inherit; font-size: 1.3rem; line-height: 1;
+}
+
+@media (max-width: 1024px) {
+    /* Six tabs in the bottom bar */
+    .nav-group.main-nav { grid-template-columns: repeat(6, 1fr); }
+    .main-nav .tab-btn { font-size: .6rem; }
+    .main-nav .tab-btn svg { width: 20px; height: 20px; }
+    /* The assistant lives in the floating button, so hide it from the top bar */
+    #assistantNavBtn { display: none; }
+
+    /* Right column only where it helps: calendar + goals on Home, calendar on History */
+    .side-col { display: none; }
+    body[data-tab="homeTab"] .side-col,
+    body[data-tab="historyTab"] .side-col { display: flex; }
+    body[data-tab="historyTab"] .goals-box { display: none; }
+
+    .chat-fab { right: 1rem; bottom: calc(86px + env(safe-area-inset-bottom)); padding: .7rem 1rem; }
+    .chat-panel {
+        left: .5rem; right: .5rem; width: auto;
+        bottom: calc(80px + env(safe-area-inset-bottom));
+        max-height: calc(100dvh - 140px);
+    }
+}
+
+/* ---------- Forgot password + recovery code ---------- */
+.forgot-link { display: block; margin: .8rem auto 0; font-size: .85rem; color: #141414; }
+.modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-card {
+    background: var(--surface); color: var(--ink); border-radius: var(--radius-lg);
+    padding: 1.4rem; width: min(420px, 100%); box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+.modal-card h3 { font-size: 1.3rem; margin-bottom: .4rem; }
+.modal-card .muted { font-size: .9rem; }
+.recovery-code {
+    margin: 1rem 0; padding: .8rem; border-radius: var(--radius-md);
+    background: var(--yellow); color: #141414; text-align: center;
+    font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: .06em;
+    word-break: break-all; user-select: all;
+}
+.modal-actions { display: flex; gap: .6rem; justify-content: flex-end; }
+.modal-actions .btn { padding: .6rem 1.1rem; }
+@media (max-width: 1024px) { .recovery-label { display: none; } }

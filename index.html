@@ -26,6 +26,7 @@
                 <input type="password" id="loginPassword" placeholder="Password" required>
                 <button type="submit" class="btn btn-dark">Log in</button>
             </form>
+            <button type="button" id="showForgotBtn" class="link-btn forgot-link">Forgot password?</button>
 
             <p class="auth-switch">Don't have an account?
                 <button type="button" id="showRegisterBtn" class="link-btn">Create one</button>
@@ -33,6 +34,28 @@
             <div class="auth-divider"><span>or</span></div>
             <button type="button" id="guestBtn" class="btn btn-ghost">Continue as guest</button>
             <p id="loginMessage" class="auth-message"></p>
+        </div>
+    </div>
+
+    <div id="forgotSection" class="auth-screen" style="display: none;">
+        <div class="auth-card">
+            <span class="auth-shape shape-blob" aria-hidden="true"></span>
+            <span class="auth-shape shape-star" aria-hidden="true"></span>
+            <div class="brand brand-dark">morsel</div>
+            <h2>Reset password</h2>
+            <p class="muted">Use the recovery code you saved when you signed up.</p>
+
+            <form id="forgotForm" class="auth-form">
+                <input type="text" id="forgotUsername" placeholder="Username" required autocomplete="username">
+                <input type="text" id="forgotCode" placeholder="Recovery code (XXXXX-XXXXX-XXXXX-XXXXX)" required autocomplete="off">
+                <input type="password" id="forgotPassword" placeholder="New password" required autocomplete="new-password">
+                <button type="submit" class="btn btn-dark">Reset password</button>
+            </form>
+
+            <p class="auth-switch">Remembered it?
+                <button type="button" id="forgotBackBtn" class="link-btn">Back to login</button>
+            </p>
+            <p id="forgotMessage" class="auth-message"></p>
         </div>
     </div>
 
@@ -69,7 +92,11 @@
 
             <nav class="nav-group main-nav">
                 <p class="nav-heading">General</p>
-                <button class="tab-btn active" data-tab="logTab">
+                <button class="tab-btn active" data-tab="homeTab">
+                    <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+                    Home
+                </button>
+                <button class="tab-btn" data-tab="logTab">
                     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                     Log meal
                 </button>
@@ -97,6 +124,10 @@
                     <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
                     Food assistant
                 </button>
+                <button class="nav-item" id="recoveryNavBtn" type="button" style="display: none;" aria-label="Recovery code">
+                    <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></svg>
+                    <span class="recovery-label">Recovery code</span>
+                </button>
                 <button class="nav-item" id="themeToggle" type="button" aria-label="Toggle dark mode">
                     <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
                     <span id="themeLabel">Dark mode</span>
@@ -113,19 +144,34 @@
 
         <!-- Main column -->
         <main class="main-col">
-            <header class="greeting">
-                <p class="today-pill" id="todayLabel"></p>
-                <h1 id="greetingTitle">Good morning</h1>
-                <p class="muted" id="greetingSub"></p>
-            </header>
+            <!-- Home: a quick summary of today -->
+            <section id="homeTab" class="tab-content active">
+                <header class="greeting">
+                    <p class="today-pill" id="todayLabel"></p>
+                    <h1 id="greetingTitle">Good morning</h1>
+                    <p class="muted" id="greetingSub"></p>
+                </header>
 
-            <div class="section-head">
-                <h3>Today's macros</h3>
-            </div>
-            <div id="goalProgress" class="stat-grid"></div>
+                <div class="section-head">
+                    <h3>Today's macros</h3>
+                </div>
+                <div id="goalProgress" class="stat-grid"></div>
+
+                <div class="home-actions">
+                    <button type="button" class="btn btn-dark" data-go="logTab">+ Log a meal</button>
+                    <button type="button" class="btn btn-ghost" id="homeAskBtn">Ask the food assistant</button>
+                </div>
+
+                <div class="timeline-box">
+                    <div class="section-head small">
+                        <h3 id="timelineTitle">Today's timeline</h3>
+                    </div>
+                    <div id="timeline" class="timeline"></div>
+                </div>
+            </section>
 
             <!-- Log meal -->
-            <section id="logTab" class="tab-content active">
+            <section id="logTab" class="tab-content">
                 <div class="section-head"><h3>Log a meal</h3></div>
                 <div class="panel">
                     <form id="logForm" class="form-grid">
@@ -275,26 +321,40 @@
                 </form>
             </details>
 
-            <div class="timeline-box">
-                <div class="section-head small">
-                    <h3 id="timelineTitle">Today's timeline</h3>
-                </div>
-                <div id="timeline" class="timeline"></div>
-            </div>
-
-            <!-- Food assistant chatbot -->
-            <div id="assistantSlot" class="assistant-slot">
-                <span class="assistant-shape" aria-hidden="true"></span>
-                <p class="assistant-title">Food assistant</p>
-                <div id="chatMessages" class="chat-messages">
-                    <p class="assistant-copy">Tell me what you ate, like "2 rotis and a bowl of dal", and I'll estimate the calories so you can log it in one tap.</p>
-                </div>
-                <form id="chatForm" class="chat-form">
-                    <input type="text" id="chatInput" placeholder="What did you eat?" maxlength="500" autocomplete="off">
-                    <button type="submit" class="chat-send" aria-label="Send">&rarr;</button>
-                </form>
-            </div>
         </aside>
+    </div>
+
+    <!-- Recovery code pop-up -->
+    <div id="codeModal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-labelledby="codeModalTitle">
+            <h3 id="codeModalTitle">Save your recovery code</h3>
+            <p class="muted">If you ever forget your password, this code is the only way back into your account. Screenshot it or keep it in your notes. You'll only see it once.</p>
+            <p class="recovery-code" id="codeModalValue"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="codeCopyBtn">Copy</button>
+                <button type="button" class="btn btn-dark" id="codeDoneBtn">I saved it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Food assistant: floating button + collapsible chat panel -->
+    <button type="button" id="chatFab" class="chat-fab" aria-label="Open food assistant" style="display: none;">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <span>Ask AI</span>
+    </button>
+    <div id="assistantSlot" class="assistant-slot chat-panel" hidden>
+        <span class="assistant-shape" aria-hidden="true"></span>
+        <div class="chat-head">
+            <p class="assistant-title">Food assistant</p>
+            <button type="button" id="chatClose" class="chat-close" aria-label="Close food assistant">&times;</button>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+            <p class="assistant-copy">Tell me what you ate, like "2 rotis and a bowl of dal", and I'll estimate the calories so you can log it in one tap.</p>
+        </div>
+        <form id="chatForm" class="chat-form">
+            <input type="text" id="chatInput" placeholder="What did you eat?" maxlength="500" autocomplete="off">
+            <button type="submit" class="chat-send" aria-label="Send">&rarr;</button>
+        </form>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
