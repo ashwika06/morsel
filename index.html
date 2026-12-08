@@ -4,208 +4,295 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Morsel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/jpg" href="icon.jpg">
 </head>
 <body>
-    <div id="loginSection" class="container">
-        <div class="card" style="text-align: center; margin-top: 40px;">
-            <h3>Welcome</h3>
-            <p style="margin-bottom: 20px;">Log in to sync your progress.</p>
-            
-            <form id="loginForm">
-                <input type="text" id="loginUsername" placeholder="Username" required style="margin-bottom: 10px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
-                <input type="password" id="loginPassword" placeholder="Password" required style="margin-bottom: 20px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
-                <button type="submit" style="width: 180px;">Login</button>
+    <!-- ============ AUTH SCREENS ============ -->
+    <div id="loginSection" class="auth-screen">
+        <div class="auth-card">
+            <span class="auth-shape shape-blob" aria-hidden="true"></span>
+            <span class="auth-shape shape-star" aria-hidden="true"></span>
+            <div class="brand brand-dark">morsel</div>
+            <h2>Welcome back</h2>
+            <p class="muted">Log in to sync your progress.</p>
+
+            <form id="loginForm" class="auth-form">
+                <input type="text" id="loginUsername" placeholder="Username" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit" class="btn btn-dark">Log in</button>
             </form>
-            
-            <p style="margin-top: 20px; font-size: 0.9rem;">
-                Don't have an account? <br>
-                <button type="button" id="showRegisterBtn" class="view-btn" style="margin-top: 5px;">Create Account</button>
+
+            <p class="auth-switch">Don't have an account?
+                <button type="button" id="showRegisterBtn" class="link-btn">Create one</button>
             </p>
-            
-            <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <button type="button" id="guestBtn" class="view-btn" style="width: 180px;">Continue as Guest</button>
-            </div>
-            
-            <p id="loginMessage" style="color: red; margin-top: 15px; font-size: 0.9rem;"></p>
+            <div class="auth-divider"><span>or</span></div>
+            <button type="button" id="guestBtn" class="btn btn-ghost">Continue as guest</button>
+            <p id="loginMessage" class="auth-message"></p>
         </div>
     </div>
 
-    <div id="registerSection" class="container" style="display: none;">
-        <div class="card" style="text-align: center; margin-top: 40px;">
-            <h3>Create Account</h3>
-            <p style="margin-bottom: 20px;">Join to backup your practice.</p>
-            
-            <form id="registerForm">
-                <input type="text" id="registerUsername" placeholder="Choose a Username" required style="margin-bottom: 10px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
-                <input type="password" id="registerPassword" placeholder="Create a Password" required style="margin-bottom: 20px; width: 200px; display: block; margin-left: auto; margin-right: auto;">
-                <p id="password-rule" style="display: none; font-size: 0.8rem; color: #666; margin-top: 5px; text-align: center;">Must be at least 8 characters, including 1 uppercase, 1 lowercase, 1 number, and 1 special character.</p>
-                <button type="submit" style="width: 180px;">Sign Up</button>
-            </p>
-            </form>
-            
-            <p style="margin-top: 20px; font-size: 0.9rem;">
-                Already have an account? <br>
-                <button type="button" id="showLoginBtn" class="view-btn" style="margin-top: 5px;">Back to Login</button>
-            </p>
-            
-            <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <button type="button" id="guestBtnReg" class="view-btn" style="width: 180px;">Continue as Guest</button>
-            </div>
+    <div id="registerSection" class="auth-screen" style="display: none;">
+        <div class="auth-card">
+            <span class="auth-shape shape-blob" aria-hidden="true"></span>
+            <span class="auth-shape shape-star" aria-hidden="true"></span>
+            <div class="brand brand-dark">morsel</div>
+            <h2>Create account</h2>
+            <p class="muted">Join to back up your progress.</p>
 
-            <p id="registerMessage" style="color: red; margin-top: 15px; font-size: 0.9rem;"></p>
+            <form id="registerForm" class="auth-form">
+                <input type="text" id="registerUsername" placeholder="Choose a username" required>
+                <input type="password" id="registerPassword" placeholder="Create a password" required>
+                <p id="password-rule" class="password-rule" style="display: none;">At least 8 characters, with 1 uppercase, 1 lowercase, 1 number and 1 special character.</p>
+                <button type="submit" class="btn btn-dark">Sign up</button>
+            </form>
+
+            <p class="auth-switch">Already have an account?
+                <button type="button" id="showLoginBtn" class="link-btn">Back to login</button>
+            </p>
+            <div class="auth-divider"><span>or</span></div>
+            <button type="button" id="guestBtnReg" class="btn btn-ghost">Continue as guest</button>
+            <p id="registerMessage" class="auth-message"></p>
         </div>
     </div>
 
-    <div id="appSection" class="container" style="display: none;">
-        <div class="header">
-            <h1>Morsel</h1>
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <button id="headerAuthBtn" class="view-btn">Login / Sign Up</button>
-                <button id="themeToggle">🌓</button>
+    <!-- ============ APP ============ -->
+    <div id="appSection" class="app-shell" style="display: none;">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">morsel</div>
+
+            <nav class="nav-group main-nav">
+                <p class="nav-heading">General</p>
+                <button class="tab-btn active" data-tab="logTab">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    Log meal
+                </button>
+                <button class="tab-btn" data-tab="activitiesTab">
+                    <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+                    Activities
+                </button>
+                <button class="tab-btn" data-tab="historyTab">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    History
+                </button>
+                <button class="tab-btn" data-tab="graphTab">
+                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
+                    Analytics
+                </button>
+                <button class="tab-btn" data-tab="friendsTab">
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 2 4.5 5"/></svg>
+                    Friends
+                </button>
+            </nav>
+
+            <nav class="nav-group tools">
+                <p class="nav-heading">Tools</p>
+                <!-- Placeholder for the upcoming food assistant chatbot -->
+                <button class="nav-item nav-soon" id="assistantNavBtn" type="button" disabled>
+                    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+                    Food assistant <span class="soon-pill">soon</span>
+                </button>
+                <button class="nav-item" id="themeToggle" type="button" aria-label="Toggle dark mode">
+                    <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                    <span id="themeLabel">Dark mode</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button id="headerAuthBtn" class="nav-item" type="button">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>
+                    <span id="headerAuthLabel">Login / Sign Up</span>
+                </button>
             </div>
-        </div>
+        </aside>
 
-        <div class="card compact">
-            <form id="goalsForm" class="goals-row">
-                <div class="input-group">
-                    <label for="goalCalories">Kcal Goal</label>
-                    <input type="number" id="goalCalories" required>
-                </div>
-                <div class="input-group">
-                    <label for="goalProtein">Protein (g)</label>
-                    <input type="number" id="goalProtein" required>
-                </div>
-                <div class="input-group">
-                    <label for="goalFats">Fats (g)</label>
-                    <input type="number" id="goalFats" required>
-                </div>
-                <div class="input-group">
-                    <label for="goalCarbs">Carbs (g)</label>
-                    <input type="number" id="goalCarbs" required>
-                </div>
-                <button type="submit" class="save-goals-btn">Save</button>
-            </form>
-            <div id="goalProgress" class="progress-row"></div>
-        </div>
+        <!-- Main column -->
+        <main class="main-col">
+            <header class="greeting">
+                <p class="today-pill" id="todayLabel"></p>
+                <h1 id="greetingTitle">Good morning</h1>
+                <p class="muted" id="greetingSub"></p>
+            </header>
 
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="logTab">Log Meal</button>
-            <button class="tab-btn" data-tab="activitiesTab">Activities</button>
-            <button class="tab-btn" data-tab="historyTab">History</button>
-            <button class="tab-btn" data-tab="graphTab">Analytics</button>
-            <button class="tab-btn" data-tab="friendsTab">Friends</button>
-        </div>
-
-        <div id="logTab" class="tab-content active">
-            <div class="card">
-                <form id="logForm">
-                    <div class="input-group">
-                        <label for="date">Date</label>
-                        <input type="date" id="date" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="meal">Meal</label>
-                        <select id="meal" required>
-                            <option value="breakfast">Breakfast</option>
-                            <option value="lunch">Lunch</option>
-                            <option value="snacks">Snacks</option>
-                            <option value="dinner">Dinner</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label for="weight">Weight (Optional)</label>
-                        <input type="number" step="0.1" id="weight">
-                    </div>
-                    <div class="input-group">
-                        <label for="calories">Calories</label>
-                        <input type="number" id="calories" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="protein">Protein (g)</label>
-                        <input type="number" id="protein" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="fats">Fats (g)</label>
-                        <input type="number" id="fats" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="carbs">Carbs (g)</label>
-                        <input type="number" id="carbs" required>
-                    </div>
-                    <button type="submit">Save Log</button>
-                </form>
+            <div class="section-head">
+                <h3>Today's macros</h3>
             </div>
-        </div>
+            <div id="goalProgress" class="stat-grid"></div>
 
-        <div id="activitiesTab" class="tab-content">
-            <div class="card">
-                <h2>Daily activities</h2>
-                <form id="activityForm">
-                    <div class="input-group">
-                        <label for="steps">Total Steps</label>
-                        <input type="number" id="steps">
-                    </div>
-                    <div class="input-group">
-                        <label for="exerciseName">Exercise Name</label>
-                        <input type="text" id="exerciseName">
-                    </div>
-                    <div class="input-group">
-                        <label for="exerciseReps">Sets / Reps / Duration</label>
-                        <input type="text" id="exerciseReps">
-                    </div>
-                    <!-- NEW INPUT -->
-                    <div class="input-group">
-                        <label for="caloriesBurnt">Calories Burnt (kcal)</label>
-                        <input type="number" id="caloriesBurnt">
-                    </div>
-                    <button type="submit">Save Activities</button>
-                </form>
-                <div id="exerciseList" class="log-history" style="margin-top: 1rem;"></div>
-            </div>
-        </div>
+            <!-- Log meal -->
+            <section id="logTab" class="tab-content active">
+                <div class="section-head"><h3>Log a meal</h3></div>
+                <div class="panel">
+                    <form id="logForm" class="form-grid">
+                        <div class="input-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="meal">Meal</label>
+                            <select id="meal" required>
+                                <option value="breakfast">Breakfast</option>
+                                <option value="lunch">Lunch</option>
+                                <option value="snacks">Snacks</option>
+                                <option value="dinner">Dinner</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" step="0.1" id="weight" placeholder="optional">
+                        </div>
+                        <div class="input-group">
+                            <label for="calories">Calories</label>
+                            <input type="number" id="calories" required placeholder="kcal">
+                        </div>
+                        <div class="input-group">
+                            <label for="protein">Protein (g)</label>
+                            <input type="number" id="protein" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="fats">Fats (g)</label>
+                            <input type="number" id="fats" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="carbs">Carbs (g)</label>
+                            <input type="number" id="carbs" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Save log</button>
+                    </form>
+                </div>
+            </section>
 
-        <div id="historyTab" class="tab-content">
-            <div class="card">
+            <!-- Activities -->
+            <section id="activitiesTab" class="tab-content">
+                <div class="section-head"><h3>Daily activities</h3></div>
+                <div class="panel">
+                    <form id="activityForm" class="form-grid">
+                        <div class="input-group">
+                            <label for="steps">Total steps</label>
+                            <input type="number" id="steps">
+                        </div>
+                        <div class="input-group">
+                            <label for="exerciseName">Exercise name</label>
+                            <input type="text" id="exerciseName">
+                        </div>
+                        <div class="input-group">
+                            <label for="exerciseReps">Sets / reps / duration</label>
+                            <input type="text" id="exerciseReps">
+                        </div>
+                        <div class="input-group">
+                            <label for="caloriesBurnt">Calories burnt (kcal)</label>
+                            <input type="number" id="caloriesBurnt">
+                        </div>
+                        <button type="submit" class="btn btn-dark">Save activities</button>
+                    </form>
+                </div>
+                <div id="exerciseList" class="log-history"></div>
+            </section>
+
+            <!-- History -->
+            <section id="historyTab" class="tab-content">
+                <div class="section-head"><h3>Meal history</h3></div>
                 <div id="logHistory" class="log-history"></div>
-            </div>
-        </div>
+            </section>
 
-        <div id="graphTab" class="tab-content">
-            <div class="card">
-                <div class="chart-controls">
-                    <button class="view-btn active" data-view="weekly">Weekly</button>
-                    <button class="view-btn" data-view="monthly">Monthly</button>
-                    <button class="view-btn" data-view="yearly">Yearly</button>
-                </div>
-                <canvas id="macroChart"></canvas>
-            </div>
-        </div>
-
-        <div id="friendsTab" class="tab-content">
-            <div class="card" id="friendsGuestView" style="text-align: center; padding: 2rem;">
-                <h2>Friends Network</h2>
-                <p style="color: var(--progress-text); margin: 1rem 0;">Create an account to connect with friends and view their progress!</p>
-                <button id="friendsLoginBtn" class="view-btn">Log In or Sign Up</button>
-            </div>
-            
-            <div class="card" id="friendsAuthView" style="display: none;">
-                <h2>Friends Network</h2>
-                <form id="addFriendForm">
-                    <div class="input-group">
-                        <label for="friendUsername">Add by Username</label>
-                        <input type="text" id="friendUsername" required>
+            <!-- Analytics -->
+            <section id="graphTab" class="tab-content">
+                <div class="section-head">
+                    <h3>Analytics</h3>
+                    <div class="pill-tabs chart-controls">
+                        <button class="chart-view-btn active" data-view="weekly">Weekly</button>
+                        <button class="chart-view-btn" data-view="monthly">Monthly</button>
+                        <button class="chart-view-btn" data-view="yearly">Yearly</button>
                     </div>
-                    <button type="submit">Send Request</button>
-                </form>
-                <div id="friendsList" class="log-history" style="margin-top: 1rem;">
-                    <p style="text-align:center; color:var(--progress-text);">Connect to backend to see friends.</p>
                 </div>
+                <div class="panel chart-panel">
+                    <canvas id="macroChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Friends -->
+            <section id="friendsTab" class="tab-content">
+                <div class="section-head"><h3>Friends network</h3></div>
+                <div class="panel center" id="friendsGuestView">
+                    <p class="muted">Create an account to connect with friends and view their progress.</p>
+                    <button id="friendsLoginBtn" class="btn btn-dark" type="button">Log in or sign up</button>
+                </div>
+                <div class="panel" id="friendsAuthView" style="display: none;">
+                    <form id="addFriendForm" class="form-inline">
+                        <div class="input-group">
+                            <label for="friendUsername">Add by username</label>
+                            <input type="text" id="friendUsername" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Send request</button>
+                    </form>
+                    <div id="friendsList" class="log-history">
+                        <p class="empty">Connect to backend to see friends.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right column -->
+        <aside class="side-col">
+            <div class="calendar">
+                <div class="cal-head">
+                    <button class="icon-btn" id="calPrev" type="button" aria-label="Previous month">&larr;</button>
+                    <span class="cal-month" id="calMonth"></span>
+                    <button class="icon-btn" id="calNext" type="button" aria-label="Next month">&rarr;</button>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+                <p class="cal-hint">Dots mark days with logged meals. Tap a day to log for it.</p>
             </div>
-        </div>
+
+            <details class="goals-box" id="goalsBox">
+                <summary>
+                    <span>Daily goals</span>
+                    <span class="goals-summary" id="goalsSummary"></span>
+                </summary>
+                <form id="goalsForm" class="goals-form">
+                    <div class="input-group">
+                        <label for="goalCalories">Kcal</label>
+                        <input type="number" id="goalCalories" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="goalProtein">Protein (g)</label>
+                        <input type="number" id="goalProtein" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="goalFats">Fats (g)</label>
+                        <input type="number" id="goalFats" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="goalCarbs">Carbs (g)</label>
+                        <input type="number" id="goalCarbs" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark save-goals-btn">Save goals</button>
+                </form>
+            </details>
+
+            <div class="timeline-box">
+                <div class="section-head small">
+                    <h3 id="timelineTitle">Today's timeline</h3>
+                </div>
+                <div id="timeline" class="timeline"></div>
+            </div>
+
+            <!-- Reserved slot for the food assistant chatbot (built in a later step) -->
+            <div id="assistantSlot" class="assistant-slot">
+                <span class="assistant-shape" aria-hidden="true"></span>
+                <p class="assistant-title">Food assistant</p>
+                <p class="assistant-copy">Ask "how many calories in 2 rotis and dal?" and log it in one tap. Coming soon.</p>
+            </div>
+        </aside>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
