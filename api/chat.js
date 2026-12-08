@@ -5,7 +5,8 @@
 //   SUPABASE_KEY    - same publishable key as in config.js
 //   GEMINI_MODEL    - optional, defaults to gemini-flash-latest
 
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
+// If one model is busy (Google returns 503), the next one is tried automatically
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean);
 
 const SYSTEM_PROMPT = `You are Morsel's food assistant, a friendly nutrition helper inside a calorie and macro tracker.
 The user describes food they ate or plan to eat, often Indian home food, in any wording.
@@ -72,6 +73,7 @@ async function askGemini(message, history) {
             })
         });
         if (r.status === 404) { lastError = `Model ${model} not found`; continue; }
+        if (r.status === 503 || r.status === 500) { lastError = `Model ${model} busy (${r.status})`; console.warn(lastError); continue; }
         if (r.status === 429) throw Object.assign(new Error('The free AI limit was hit. Try again in a minute.'), { status: 429 });
         if (!r.ok) throw new Error(`Gemini error ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const data = await r.json();
@@ -79,7 +81,7 @@ async function askGemini(message, history) {
         if (!text) throw new Error('Empty answer from Gemini');
         return JSON.parse(text);
     }
-    throw new Error(lastError);
+    throw Object.assign(new Error(lastError), { status: 503, userMessage: 'Google\'s free AI is busy right now. Try again in a minute.' });
 }
 
 module.exports = async (req, res) => {
@@ -110,6 +112,6 @@ module.exports = async (req, res) => {
         res.status(200).json({ reply: String(result.reply || ''), items });
     } catch (err) {
         console.error(err);
-        res.status(err.status || 500).json({ error: err.status ? err.message : 'The assistant had a problem. Try again.' });
+        res.status(err.status || 500).json({ error: err.userMessage || (err.status ? err.message : 'The assistant had a problem. Try again.') });
     }
 };
